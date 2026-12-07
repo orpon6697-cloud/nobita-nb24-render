@@ -503,7 +503,7 @@ async def auto_generate_accounts(count=3, region="BD"):
                 msg = str(e)
                 limited = ("too_many_requests" in msg or "1006" in msg or "429" in msg)
                 if limited and attempt <= 4:
-                    wait = (30, 60, 120, 240)[attempt - 1]
+                    wait = (15, 30, 60, 120)[attempt - 1]
                     print_error(f"[{i+1}/{count}] rate-limited (attempt {attempt}) - waiting {wait}s then retry...")
                     await asyncio.sleep(wait)
                     try:
@@ -521,7 +521,7 @@ async def auto_generate_accounts(count=3, region="BD"):
         if acc:
             saved += 1
             _gen_save_account(str(Uid), str(Pwd), _reg)
-            await asyncio.sleep(random.uniform(15, 25))
+            await asyncio.sleep(random.uniform(2, 4))
         else:
             print_error(f"[{i+1}/{count}] login fail")
     print_success(f"GEN done: {saved}/{count} saved")
