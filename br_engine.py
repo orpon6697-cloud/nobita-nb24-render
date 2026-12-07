@@ -487,10 +487,26 @@ async def auto_generate_accounts(count=3, region="BD"):
         return 0
     saved = 0
     for i in range(count):
-        try:
-            Uid, Pwd, Nick, reg_ok = await loop.run_in_executor(None, _gen_one_account, Ver, Ob, Host)
-        except Exception as e:
-            print_error(f"[{i+1}/{count}] err: {e}")
+        Uid = None
+        for attempt in range(1, 6):
+            try:
+                Uid, Pwd, Nick, reg_ok = await loop.run_in_executor(None, _gen_one_account, Ver, Ob, Host)
+                break
+            except Exception as e:
+                msg = str(e)
+                limited = ("too_many_requests" in msg or "1006" in msg or "429" in msg)
+                if limited and attempt <= 4:
+                    wait = (20, 40, 80, 120)[attempt - 1]
+                    print_error(f"[{i+1}/{count}] rate-limited (attempt {attempt}) - waiting {wait}s then retry...")
+                    await asyncio.sleep(wait)
+                    try:
+                        Ver, Ob, Host = await loop.run_in_executor(None, _gen_veraddr, _reg)
+                    except Exception:
+                        pass
+                    continue
+                print_error(f"[{i+1}/{count}] err: {e}")
+                break
+        if not Uid:
             continue
         print_success(f"UID => {Uid}")
         print_success(f"PASS => {Pwd}")
@@ -498,6 +514,7 @@ async def auto_generate_accounts(count=3, region="BD"):
         if acc:
             saved += 1
             _gen_save_account(str(Uid), str(Pwd), _reg)
+            await asyncio.sleep(5)
         else:
             print_error(f"[{i+1}/{count}] login fail")
     print_success(f"GEN done: {saved}/{count} saved")
