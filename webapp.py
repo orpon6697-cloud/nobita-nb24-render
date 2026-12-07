@@ -23,6 +23,7 @@ Open:
 from __future__ import annotations
 
 import asyncio
+import base64
 import hashlib
 import hmac
 import json
@@ -479,7 +480,16 @@ async def _engine_join(uid_auth, password, region, clan_id):
         ok, err = await bot.br_engine.join_clan(acc["token"], str(clan_id))
     except Exception as exc:
         return False, str(acc.get("nickname") or ""), f"join request failed: {exc}"
-    return bool(ok), str(acc.get("nickname") or ""), str(err or "")
+    err_s = str(err or "")
+    if not ok and "signature" in err_s.lower():
+        try:
+            _pp = acc["token"].split('.')[1]
+            _pp += '=' * (-len(_pp) % 4)
+            _lock = (json.loads(base64.urlsafe_b64decode(_pp)).get('lock_region') or '?').upper()
+        except Exception:
+            _lock = '?'
+        err_s += f" (token region={_lock} mismatch - join BD/IND guilds from a local-IP site like the phone site)"
+    return bool(ok), str(acc.get("nickname") or ""), err_s
 
 
 def _mark_clan_joined(auth_uid, game_id, clan_id):
