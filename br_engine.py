@@ -3215,25 +3215,35 @@ def _create_clan_payload(clan_id):
 async def join_clan(jwt_token, clan_id):
     try:
         region = _get_region_from_jwt(jwt_token)
-        base_url = _get_region_url(region)
         payload = _create_clan_payload(clan_id)
         if not payload: return False, "payload build failed"
-        hdrs = {
-            "Expect": "100-continue",
-            "Authorization": f"Bearer {jwt_token}",
-            "X-Unity-Version": "2018.4.12f1", "X-GA": "v1 1",
-            "ReleaseVersion": "OB55", "Content-Type": "application/octet-stream",
-            "User-Agent": "UnityPlayer/2018.4.12f1 (UnityWebRequest/1.0, libcurl/8.5.0-DEV)",
-            "Host": base_url.replace("https://", ""),
-            "Connection": "Keep-Alive", "Accept-Encoding": "gzip",
-        }
-        r = await client.post(base_url.rstrip("/") + "/RequestJoinClan", headers=hdrs,
-                              content=payload, timeout=15.0)
-        print_info(f"[CLAN] Join status: {r.status_code} | Region: {region}")
-        if r.status_code == 200:
-            print_success(f"[CLAN] Join request sent for clan {clan_id}")
-            return True, ""
-        return False, r.text.strip()[:120]
+        bases = []
+        for b in (_get_region_url(region),
+                  "https://clientbp.ppmainecoonghj.com",
+                  "https://client.ind.freefiremobile.com"):
+            if b not in bases:
+                bases.append(b)
+        last_err = "unknown"
+        for base_url in bases:
+            hdrs = {
+                "Expect": "100-continue",
+                "Authorization": f"Bearer {jwt_token}",
+                "X-Unity-Version": "2018.4.12f1", "X-GA": "v1 1",
+                "ReleaseVersion": "OB55", "Content-Type": "application/octet-stream",
+                "User-Agent": "UnityPlayer/2018.4.12f1 (UnityWebRequest/1.0, libcurl/8.5.0-DEV)",
+                "Host": base_url.replace("https://", ""),
+                "Connection": "Keep-Alive", "Accept-Encoding": "gzip",
+            }
+            r = await client.post(base_url.rstrip("/") + "/RequestJoinClan", headers=hdrs,
+                                  content=payload, timeout=15.0)
+            print_info(f"[CLAN] Join status: {r.status_code} | {base_url}")
+            if r.status_code == 200:
+                print_success(f"[CLAN] Join request sent for clan {clan_id}")
+                return True, ""
+            last_err = r.text.strip()[:120]
+            if "NOT_FOUND" not in last_err.upper():
+                return False, last_err
+        return False, last_err
     except Exception as e:
         print_error(f"[CLAN] Join error: {e}")
         return False, str(e)
