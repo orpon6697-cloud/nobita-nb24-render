@@ -202,6 +202,13 @@ GEN_SharedCookie = (
     "58Olr_SEm1GSttQImpJO1j15k2AGGY~bFDp0hfrk6p0Dv_JZSGXJUGhhY_QsQ~5H"
 )
 
+GEN_CookiePool = [
+    GEN_SharedCookie,
+    "datadome=y23Z3X17pgkMHEt5zY8dqxC6BIf7WJMgC0RXNbqifHT7t9zajKe_hegFb1Ie9_7JixXpz7FRGVodOn~mWPk_NrqIIhUOXDYqKOahzoRQcyEy77GWEMcdA9_MqPJeM5qv",
+    "datadome=oYpIhVco_RFvLHe_T9KFd5wuY0gcQuNfrlt4rHJY5QOkwv4TGt8gPMK32MbHuBdzJyfXnXlfzNZT_2tHr2kys8AMYT2~T71QP1S78_7Pdx4JLOXdSrflPT6cOX2vsyJh",
+    "datadome=xJ8LmPnQvRtYbKc2dWfGhS4eZa9iUjM3oXpN6qT1vR7yL5kC8mB0nD4fH2gE6aJ",
+]
+
 GEN_UserAgents = [
     "GarenaMSDK/4.0.44(Redmi Note 12 Pro;Android 13;bn;BD;app 1.132.21 2019121229;)",
     "GarenaMSDK/4.0.44(Samsung SM-M135F;Android 13;bn;BD;app 1.132.21 2019121229;)",
@@ -280,7 +287,7 @@ def _gen_reg(app_ver):
     Hdr = {
         "User-Agent": UaStr,
         "Authorization": f"Signature {Sig}",
-        "Cookie": GEN_SharedCookie,
+        "Cookie": random.choice(GEN_CookiePool),
         "Accept": "application/json",
         "Content-Type": "application/json; charset=utf-8",
         "Host": "100067.connect.garena.com",
@@ -496,7 +503,7 @@ async def auto_generate_accounts(count=3, region="BD"):
                 msg = str(e)
                 limited = ("too_many_requests" in msg or "1006" in msg or "429" in msg)
                 if limited and attempt <= 4:
-                    wait = (20, 40, 80, 120)[attempt - 1]
+                    wait = (30, 60, 120, 240)[attempt - 1]
                     print_error(f"[{i+1}/{count}] rate-limited (attempt {attempt}) - waiting {wait}s then retry...")
                     await asyncio.sleep(wait)
                     try:
@@ -514,7 +521,7 @@ async def auto_generate_accounts(count=3, region="BD"):
         if acc:
             saved += 1
             _gen_save_account(str(Uid), str(Pwd), _reg)
-            await asyncio.sleep(5)
+            await asyncio.sleep(random.uniform(15, 25))
         else:
             print_error(f"[{i+1}/{count}] login fail")
     print_success(f"GEN done: {saved}/{count} saved")
