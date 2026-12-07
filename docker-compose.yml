@@ -1,0 +1,26 @@
+# NOBITA NB24 — 24/7 on a free VPS (e.g. Oracle Cloud Free ARM VM)
+#   docker compose up -d --build
+# Then open http://SERVER-IP:20001  (password: ADMIN_PASSWORD below)
+services:
+  web:
+    build: .
+    environment:
+      - HOST=0.0.0.0
+      - PORT=20001
+      - ADMIN_PASSWORD=NB24-Secure-Change-It
+      - NOBITA_AUTOSTART=1
+    expose:
+      - "20001"
+    ports:
+      - "20001:20001"
+    restart: unless-stopped
+
+  # Optional public HTTPS link via Cloudflare quick tunnel (URL changes on restart).
+  # For a permanent domain, create a NAMED tunnel in Cloudflare Zero Trust and
+  # replace the command with:  tunnel --no-autoupdate run --token <YOUR_TOKEN>
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://web:20001
+    depends_on:
+      - web
+    restart: unless-stopped

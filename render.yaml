@@ -1,0 +1,18 @@
+# NOBITA NB24 — Render free deploy blueprint
+# 1) Push this folder to GitHub  2) render.com -> New -> Blueprint -> pick repo
+# 3) Set a strong ADMIN_PASSWORD when prompted  4) Deploy
+# Note: Render free sleeps after ~15 min idle; first visit may take ~1 min to wake.
+services:
+  - type: web
+    name: nobita-nb24
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: ADMIN_PASSWORD
+        value: NB24-Secure-Change-It
+      - key: NOBITA_AUTOSTART
+        value: "0"

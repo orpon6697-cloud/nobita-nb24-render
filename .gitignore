@@ -1,0 +1,7 @@
+.session_secret
+.pylibs/
+__pycache__/
+*.pyc
+*.log
+LINK.txt
+.env

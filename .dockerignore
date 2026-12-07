@@ -1,0 +1,8 @@
+.pylibs
+__pycache__
+*.pyc
+.git
+*.log
+LINK.txt
+.session_secret
+.gitignore
