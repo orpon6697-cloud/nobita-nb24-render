@@ -17,5 +17,5 @@ RUN pip install --no-cache-dir \
 
 COPY . .
 
-EXPOSE 10000  # Render sets $PORT at runtime (webapp.py reads PORT env)
+EXPOSE 10000
 CMD ["python3", "webapp.py"]
